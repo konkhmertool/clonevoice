@@ -12,7 +12,8 @@ main{max-width:1500px;margin:auto}header{margin-bottom:22px}h1{margin:0 0 6px;fo
 .panel{background:rgba(17,28,46,.96);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0;box-shadow:0 14px 40px #0002}
 .result-panel{margin-top:14px}
 textarea{min-height:112px}
-#referenceTranscript{min-height:82px!important}
+#referenceTranscript{min-height:112px!important}
+.style-instruction{width:100%;min-height:125px;line-height:1.65;resize:vertical;background:#0b1525;border:1px solid #34465f;border-radius:10px;padding:12px;color:var(--text);font:inherit}
 #script{min-height:180px}
 @media(max-width:1050px){.workspace{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.workspace{grid-template-columns:1fr}.panel{padding:15px}}
@@ -31,7 +32,7 @@ audio{width:100%;margin-top:14px}.pill{display:inline-block;border-radius:30px;p
 <body>
 <main>
 <header>
-<h1>Mab KaaKoo VoxCPM Studio <span class="pill">Public API</span></h1>
+<h1>Konkhmer VoiceClone Studio Pro<span class="pill">Public API</span></h1>
 <div class="sub">Generate speech and clone a voice with the official OpenBMB VoxCPM 2 demo.</div>
 </header>
 
@@ -47,7 +48,7 @@ audio{width:100%;margin-top:14px}.pill{display:inline-block;border-radius:30px;p
 <button class="secondary" id="transcribe" type="button">Transcribe reference audio</button>
 </div>
 <label for="referenceTranscript">Reference transcript (exact words spoken in the sample)</label>
-<textarea id="referenceTranscript" placeholder="Upload a reference recording, then click Transcribe. You can also type the transcript manually." style="min-height:90px"></textarea>
+<textarea id="referenceTranscript" placeholder="ជំរាបសួរបងប្អូនទាំងអស់គ្នា! ថ្ងៃនេះ យើងនឹងនាំគ្នាស្វែងយល់អំពីចំណេះដឹងថ្មីៗ&#10;ដែលអ្នកប្រហែលជាមិនធ្លាប់បានដឹងពីមុនមក។ សូមតាមដានរហូតដល់ចប់&#10;ព្រោះព័ត៌មានសំខាន់ៗទាំងនេះ អាចជួយបង្កើនចំណេះដឹង&#10;និងផ្លាស់ប្តូរទស្សនៈរបស់អ្នកបាន។" style="min-height:90px"></textarea>
 <p class="hint">The transcript is required for transcript-guided / Ultimate Cloning. Leave it empty for reference-audio-only cloning.</p>
 </section>
 
@@ -57,8 +58,8 @@ audio{width:100%;margin-top:14px}.pill{display:inline-block;border-radius:30px;p
 <textarea id="script" placeholder="សូមបញ្ចូលអត្ថបទភាសាខ្មែរដែលអ្នកចង់បង្កើតជាសំឡេងនៅទីនេះ..."></textarea>
 <div class="small" id="count">0 characters</div>
 <label for="control">Voice style instruction (optional)</label>
-<input id="control" type="text" placeholder="e.g. Warm, calm narrator speaking clearly">
-<p class="hint">Style instruction is used in reference-audio-only mode. Transcript-guided cloning prioritizes the reference voice.</p>
+<textarea id="control" class="style-instruction" placeholder="Describe the voice style you want...">A warm, clear Cambodian Khmer male narrator voice.</textarea>
+<p class="hint">Add more detail if needed, such as speaking pace, emotion, clarity, age, or narration style. Used in reference-audio-only mode; transcript-guided cloning prioritizes the reference voice.</p>
 <div class="actions">
 <button class="primary" id="generate" type="button">Generate voice</button>
 <button class="secondary" id="clear" type="button">Clear</button>
