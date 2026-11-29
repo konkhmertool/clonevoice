@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mab KaaKoo VoxCPM Studio</title>
+<title>Konkhmer VoiceClone Studio Pro</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#293b54;--muted:#9aabc1;--text:#eef4ff;--accent:#70aaff;--good:#56d6a2;--bad:#ff8790}
 *{box-sizing:border-box}body{margin:0;padding:28px 16px 50px;background:linear-gradient(160deg,#0b1220,#101b2d 60%,#0b1220);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -65,11 +65,10 @@ audio{width:100%;margin-top:14px}.pill{display:inline-block;border-radius:30px;p
 <label for="script">Your script</label>
 <textarea id="script" placeholder="សូមបញ្ចូលអត្ថបទភាសាខ្មែរដែលអ្នកចង់បង្កើតជាសំឡេងនៅទីនេះ..."></textarea>
 <div class="script-meter" id="scriptMeter" aria-live="polite">
-<div class="script-meter-top"><span>Text length</span><span class="script-meter-count" id="scriptCount">0 / 1,200 characters</span></div>
+<div class="script-meter-top"><span id="scriptWords">0 words</span><span class="script-meter-count" id="scriptCount">0 / 1,200 characters</span></div>
 <div class="script-meter-track"><div class="script-meter-fill" id="scriptMeterFill"></div></div>
 <div class="script-meter-note" id="scriptMeterNote">1,200 characters remaining</div>
 </div>
-<div class="small" id="count">0 characters</div>
 <label for="control">Voice style instruction (optional)</label>
 <textarea id="control" class="style-instruction" placeholder="Describe the voice style you want...">A warm, clear Cambodian Khmer male narrator voice.</textarea>
 <p class="hint">Add more detail if needed, such as speaking pace, emotion, clarity, age, or narration style. Used in reference-audio-only mode; transcript-guided cloning prioritizes the reference voice.</p>
@@ -105,7 +104,12 @@ $(function(){
   let objectUrl=null;
   function base(){return $("#apiBase").val().trim().replace(/\/+$/,"");}
   function status(msg,type){$status.removeClass("good bad").addClass(type||"").text(msg);}
-  function setBusy(b){$("#generate,#transcribe,#clear").prop("disabled",b);}
+  let busy=false;
+  function setBusy(b){
+    busy=b;
+    $("#generate").prop("disabled",busy || $("#script").val().length>1200);
+    $("#transcribe,#clear").prop("disabled",busy);
+  }
   function fileData(path){return {path:path,meta:{_type:"gradio.FileData"}};}
 
   async function uploadReference(){
@@ -162,11 +166,13 @@ $(function(){
   }
 
   function updateScriptMeter(){
-    const length=$("#script").val().length;
+    const scriptText=$("#script").val();
+    const length=scriptText.length;
+    const words=scriptText.trim() ? scriptText.trim().split(/\s+/u).length : 0;
     const limit=1200;
     const remaining=limit-length;
     const percent=Math.min(100,(length/limit)*100);
-    $("#count").text(length+" characters");
+    $("#scriptWords").text(words.toLocaleString()+" words");
     $("#scriptCount").text(length.toLocaleString()+" / 1,200 characters");
     $("#scriptMeterFill").css("width",percent+"%");
     $("#scriptMeter").toggleClass("over",length>limit);
@@ -175,7 +181,7 @@ $(function(){
       $("#generate").prop("disabled",true);
     }else{
       $("#scriptMeterNote").text(remaining.toLocaleString()+" characters remaining");
-      $("#generate").prop("disabled",false);
+      $("#generate").prop("disabled",busy);
     }
   }
   $("#script").on("input",updateScriptMeter);
@@ -201,8 +207,8 @@ $(function(){
   $("#generate").on("click",async function(){
     const script=$("#script").val().trim();
     const transcript=$("#referenceTranscript").val().trim();
-    if(!script) return status("Enter the text you want VoxCPM 2 to speak.","bad");\n    if(script.length>1200) return status("Your script exceeds the public demo limit of 1,200 characters. Please shorten it before generating.","bad");
-    if(script.length>1200) return status("The demo's character limit is 1,200, but Khmer and Thai can hit the model token limit earlier. Try a shorter segment.","bad");
+    if(!script) return status("Enter the text you want VoxCPM 2 to speak.","bad");
+    if(script.length>1200) return status("Your script exceeds the public demo limit of 1,200 characters. Please shorten it before generating. Khmer and Thai may also reach model token limits earlier.","bad");
     if(!$("#reference")[0].files[0]) return status("Upload a reference voice sample first.","bad");
     setBusy(true);$("#resultPanel").prop("hidden",true);
     try{
@@ -237,7 +243,7 @@ $(function(){
 
   $("#clear").on("click",function(){
     $("#script,#referenceTranscript,#control").val("");$("#script").trigger("input");$("#reference").val("");
-    $("#count").text("0 characters");$("#resultPanel").prop("hidden",true);
+    $("#resultPanel").prop("hidden",true);
     if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}
     $("#player").removeAttr("src");status("Cleared. Ready.");
   });
